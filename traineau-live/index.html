@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traîneau Live</title>
+<meta name="description" content="Suis en direct le traîneau du Père Noël autour du monde, jusqu'à chez toi.">
+<meta name="theme-color" content="#0a1330">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#ff4d5e"/><path d="M9 24h19q4 0 3-5M8 27h24q3 0 3-3" stroke="#ffc94d" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M11 23V17h14l2 6" fill="#fff"/><path d="M19 9l3 6h-6z" fill="#fff"/></svg>
+    <span>Traîneau Live</span>
+  </div>
+  <span class="live" id="livebadge"><i></i><span id="livetxt">En direct</span></span>
+  <button class="chip" id="openset" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+    <span id="setlabel">Paris</span>
+  </button>
+</header>
+
+<section class="stage" id="stage">
+  <div id="map" role="application" aria-label="Carte du monde avec la position du Père Noël"></div>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="toast">Touche la carte à l'endroit où tu habites</div>
+  <div class="mapbtns">
+    <button class="chip" type="button" id="follow" aria-pressed="false">Suivre le traîneau</button>
+    <button class="chip" type="button" id="world">Voir le monde entier</button>
+  </div>
+
+  <aside class="tracker" aria-live="polite">
+    <span class="status"><i></i><span id="status">En route</span></span>
+    <div class="eta" id="eta">--</div>
+    <div class="etasub" id="etasub"></div>
+    <div class="prog" id="prog"><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="proglbl" id="proglbl"><span>Prépa</span><span>Décollage</span><span>En route</span><span>Tout près</span><span>Livré</span></div>
+
+    <div class="place">
+      <small>Position actuelle</small>
+      <strong id="where">Pôle Nord</strong>
+      <p id="next"></p>
+    </div>
+    <dl class="stats">
+      <div><dt>Cadeaux livrés</dt><dd id="gifts">0</dd></div>
+      <div><dt>Vitesse</dt><dd id="speed">0 km/s</dd></div>
+      <div><dt>De chez toi</dt><dd id="dist">--</dd></div>
+    </dl>
+    <div class="elf">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 18L20 2l12 16z" fill="#3ddc97"/><circle cx="20" cy="2.5" r="2.5" fill="#fff"/><circle cx="20" cy="25" r="10" fill="#ffd9b3"/><circle cx="16.5" cy="24" r="1.4" fill="#222"/><circle cx="23.5" cy="24" r="1.4" fill="#222"/><path d="M16 29q4 3 8 0" stroke="#c2410c" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="7" y="16" width="26" height="4" rx="2" fill="#ff4d5e"/></svg>
+      <span id="msg"></span>
+    </div>
+    <h3>Dernières livraisons</h3>
+    <ol class="log" id="log"></ol>
+  </aside>
+</section>
+
+<section class="parents">
+  <div>
+    <h2>Le coin des parents</h2>
+    <p class="lead">Regarde la tournée en accéléré pour vérifier où il sera à chaque moment, avant de la montrer aux enfants.</p>
+    <div class="panel">
+      <p class="clock" id="clock"></p>
+      <div class="ctrl">
+        <div class="seg"><button type="button" id="live" aria-pressed="true">En direct</button><button type="button" id="simbtn" aria-pressed="false">Simulation</button></div>
+        <button class="play" type="button" id="play" aria-label="Lire la tournée en accéléré"><svg viewBox="0 0 24 24" fill="currentColor" id="playico"><path d="M7 4l13 8-13 8z"/></svg></button>
+        <div class="seg" id="speeds"><button type="button" data-s="60" aria-pressed="false">1 min/s</button><button type="button" data-s="600" aria-pressed="true">10 min/s</button><button type="button" data-s="3600" aria-pressed="false">1 h/s</button></div>
+      </div>
+      <input type="range" id="slider" min="0" max="100" value="0" aria-label="Moment de la tournée">
+      <div class="jumps">
+        <button class="chip" type="button" data-jump="dep">Départ</button>
+        <button class="chip" type="button" data-jump="eve">Le 24 à 19 h chez toi</button>
+        <button class="chip" type="button" data-jump="near">1 h avant chez toi</button>
+        <button class="chip" type="button" data-jump="home">Arrivée chez toi</button>
+      </div>
+    </div>
+  </div>
+  <div class="how">
+    <h2>Comment il voyage</h2>
+    <p class="lead">Un trajet qui tient debout, réglé sur l'heure que tu as choisie.</p>
+    <ol>
+      <li><div><strong>Il suit la nuit, d'est en ouest</strong><p>Départ par les îles du Pacifique, puis l'Asie, l'Europe, l'Afrique, et pour finir les Amériques et Hawaï.</p></div></li>
+      <li><div><strong>Il fait sa tournée comme un livreur</strong><p>Le monde est découpé en tranches d'une heure, comme les fuseaux horaires. Il parcourt chacune en zigzag, du nord au sud.</p></div></li>
+      <li><div><strong>Il passe partout à la même heure de la nuit</strong><p>Si tu choisis 3 h, chaque ville est livrée vers 3 h du matin, heure locale. Le journal des livraisons le montre.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<dialog id="dlg">
+  <form class="dlg" id="setup" method="dialog">
+    <h2>Quand passe-t-il chez toi ?</h2>
+    <p>Choisis ta ville et l'heure de son passage. Toute la tournée se règle dessus.</p>
+    <label class="field">Ta ville
+      <input id="city" list="cities" autocomplete="off" placeholder="Tape le nom de ta ville">
+    </label>
+    <datalist id="cities"></datalist>
+    <button type="button" class="linkbtn" id="pick">Ta ville n'y est pas ? Choisis ta maison sur la carte</button>
+    <div class="two">
+      <label class="field">Le jour<input id="date" type="date" required></label>
+      <label class="field">L'heure<input id="time" type="time" required></label>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <div class="actions"><button class="primary" type="submit">Lancer le suivi</button></div>
+  </form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
